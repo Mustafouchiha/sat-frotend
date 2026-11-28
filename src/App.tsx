@@ -110,7 +110,8 @@ function Shell() {
 
           <Route path="/admin" element={<RequireRole roles={['OPERATOR']}><AdminHome /></RequireRole>} />
           <Route path="/admin/templates" element={<RequireRole roles={['OPERATOR', 'TEACHER']}><TemplatesList /></RequireRole>} />
-          <Route path="/admin/templates/new" element={<RequireRole roles={['OPERATOR', 'TEACHER']}><TemplateEditor /></RequireRole>} />
+          {/* Yangi savol faqat tayyor JSON orqali qo'shiladi — eski havola import sahifasiga olib boradi */}
+          <Route path="/admin/templates/new" element={<Navigate to="/admin/import" replace />} />
           <Route path="/admin/templates/:id" element={<RequireRole roles={['OPERATOR', 'TEACHER']}><TemplateEditor /></RequireRole>} />
           <Route path="/admin/tests" element={<RequireRole roles={['OPERATOR']}><AdminTests /></RequireRole>} />
           <Route path="/admin/users" element={<RequireRole roles={['OPERATOR']}><AdminUsers /></RequireRole>} />

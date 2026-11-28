@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { CropArea, ImageDrop, uploadTemplateImage } from '../../components/ImageTools';
 import { Page } from '../../components/Layout';
 import { MathText } from '../../components/MathText';
@@ -151,10 +151,9 @@ function Box({ title, children, right }: { title: string; children: ReactNode; r
   );
 }
 
+/** Bankdagi savolni tahrirlash. Yangi savol bu yerda yaratilmaydi — faqat tayyor JSON orqali (Panel → «📥 JSON»). */
 export default function TemplateEditor() {
   const { id } = useParams();
-  const isNew = !id;
-  const nav = useNavigate();
   const qc = useQueryClient();
   const user = useAuth((s) => s.user);
   const isOperator = hasRole(user, 'OPERATOR');
@@ -162,7 +161,7 @@ export default function TemplateEditor() {
   // AI noldan savol yozish sozlamada o'chiq bo'lsa (standart) — muharrirda AI tugmasi ko'rinmaydi
   const aiStatus = useQuery({ queryKey: ['ai-status'], enabled: isOperator, queryFn: () => api<{ questionGen?: boolean }>('/ai/status') });
   const aiGen = isOperator && !!aiStatus.data?.questionGen;
-  const existing = useQuery({ queryKey: ['template', id], enabled: !isNew, queryFn: () => api<Record<string, unknown>>(`/templates/${id}`) });
+  const existing = useQuery({ queryKey: ['template', id], enabled: !!id, queryFn: () => api<Record<string, unknown>>(`/templates/${id}`) });
 
   const [meta, setMeta] = useState<Meta>({
     title: '',
@@ -251,20 +250,19 @@ export default function TemplateEditor() {
   const save = useMutation({
     mutationFn: () => {
       const body = { ...meta, spec: currentSpec() };
-      return isNew ? api<{ id: string }>('/templates', { body }) : api<{ id: string }>(`/templates/${id}`, { method: 'PUT', body });
+      return api<{ id: string }>(`/templates/${id}`, { method: 'PUT', body });
     },
-    onSuccess: (r) => {
+    onSuccess: () => {
       toast('Saqlandi', { icon: '✅', kind: 'success' });
       setErrors([]);
       void qc.invalidateQueries({ queryKey: ['templates'] });
       void qc.invalidateQueries({ queryKey: ['template', id] });
-      if (isNew) nav(`/admin/templates/${r.id}`, { replace: true });
     },
     onError: handleErr,
   });
 
-  if (!isNew && existing.isLoading) return <Loading />;
-  if (!isNew && existing.error) return <Page back><ErrorBox error={existing.error} /></Page>;
+  if (existing.isLoading) return <Loading />;
+  if (existing.error) return <Page back><ErrorBox error={existing.error} /></Page>;
 
   const setVar = (i: number, patch: Partial<Var>) => setSpec((s) => ({ ...s, variables: s.variables.map((v, j) => (j === i ? { ...v, ...patch } : v)) }));
   const ans = spec.answer;
@@ -272,7 +270,7 @@ export default function TemplateEditor() {
   const reports = (existing.data?.reports as Array<{ id: string; message: string; seed: number | null; templateVersion: number | null; createdAt: string }>) ?? [];
 
   return (
-    <Page title={isNew ? '➕ Yangi shablon' : `✏️ ${meta.title || 'Shablon'}`} back wide>
+    <Page title={`✏️ ${meta.title || 'Shablon'}`} back wide>
       {!isOperator && <Card className="mb-3 text-sm text-hint">O'qituvchi sifatida yuborgan savolingiz operator tasdiqlagandan keyin bankka qo'shiladi.</Card>}
 
       <Box title="Asosiy ma'lumotlar">
@@ -342,7 +340,7 @@ export default function TemplateEditor() {
             <input className={inputCls} value={meta.tags.join(', ')} onChange={(e) => setMeta({ ...meta, tags: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />
           </Field>
         </div>
-        {!isNew && existing.data && (
+        {existing.data && (
           <div className="mt-1 flex flex-wrap gap-2 text-xs text-hint">
             <Badge color={STATUS_COLORS[meta.status]}>{meta.status}</Badge>
             <span>v{String(existing.data.version)}</span>

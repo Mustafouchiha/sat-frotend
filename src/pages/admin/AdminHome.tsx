@@ -18,10 +18,10 @@ interface Stats {
 }
 
 const LINKS: Array<[string, string, string, string]> = [
-  ['/admin/templates', '📚', 'Savollar banki', 'Shablonlar, preview, avto-tekshiruv, AI'],
+  ['/admin/templates', '📚', 'Savollar banki', "Savollarni ko'rish, tahrirlash, avto-tekshiruv"],
   ['/admin/ai', '🤖', 'AI: chat va xarajat', 'AI ustoz, English variantlari, kunlik byudjet va sozlamalar'],
-  ['/admin/templates/new', '➕', 'Yangi shablon', "Savol qo'shish yoki tayyor testdan yasash"],
-  ['/admin/tests', '📝', 'Testlar', "Mock, bo'lim, mavzu testlari; tayyor test JSON'dan"],
+  ['/admin/import', '📥', "JSON: qo'shish / eksport", "Tayyor test yoki savollar — qo'shishning yagona yo'li"],
+  ['/admin/tests', '📝', 'Testlar', 'Tayyor test (JSON) yoki bankdan avtomatik'],
   ['/teacher', '👥', 'Guruhlar', 'Guruhlar, taklif kodlari, tahlil'],
   ['/admin/users', '🧑‍💼', 'Foydalanuvchilar', 'Rollar va holat'],
   ['/admin/reports', '⚠️', 'Shikoyatlar', '"Savolda xato bor" xabarlari'],
@@ -29,7 +29,6 @@ const LINKS: Array<[string, string, string, string]> = [
   ['/admin/scales', '📏', 'Ball shkalasi', 'Xom ball → 200–800'],
   ['/admin/settings', '⚙️', 'Sozlamalar', 'Reyting, unvonlar, mastery, SRS'],
   ['/admin/announce', '📢', "E'lonlar", 'Bot orqali xabar yuborish'],
-  ['/admin/import', '📥', 'Import / eksport', 'JSON, CSV/Excel'],
   ['/admin/audit', '🕵️', 'Audit log', "Kim nimani o'zgartirdi"],
 ];
 

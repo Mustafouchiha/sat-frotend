@@ -37,9 +37,6 @@ export default function TeacherHome() {
   return (
     <Page title={`👩‍🏫 ${t('teacher.groups')}`} wide>
       <div className="mb-3 flex flex-wrap gap-2">
-        <Link to="/admin/templates/new" className="rounded-xl bg-card px-3 py-2 text-sm font-semibold">
-          ➕ Savol taklif qilish
-        </Link>
         <Link to="/admin/templates" className="rounded-xl bg-card px-3 py-2 text-sm font-semibold">
           📚 Savollar banki
         </Link>

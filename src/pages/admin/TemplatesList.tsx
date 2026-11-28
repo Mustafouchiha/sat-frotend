@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { JsonImportSheet } from '../../components/JsonImportSheet';
 import { Page } from '../../components/Layout';
 import { toast } from '../../components/Toast';
 import { Badge, Button, Card, Empty, inputCls, Loading } from '../../components/ui';
@@ -43,11 +44,12 @@ export default function TemplatesList() {
   // ?tag=ai — AI generatoridan «AI savollar ro'yxati» havolasi (faqat shu tegdagi savollar)
   const [params] = useSearchParams();
   const [f, setF] = useState({ search: params.get('search') ?? '', tag: params.get('tag') ?? '', section: '', domainId: '', difficulty: '', status: '', page: 1 });
+  const [jsonOpen, setJsonOpen] = useState(false);
   const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v !== '' && v !== 0).map(([k, v]) => [k, String(v)])).toString();
   const q = useQuery({ queryKey: ['templates', qs], queryFn: () => api<{ items: Row[]; total: number; size: number }>(`/templates?${qs}`) });
 
   const act = useMutation({
-    mutationFn: ({ id, action }: { id: string; action: 'duplicate' | 'approve' | 'delete' }) =>
+    mutationFn: ({ id, action }: { id: string; action: 'approve' | 'delete' }) =>
       action === 'delete' ? api(`/templates/${id}`, { method: 'DELETE' }) : api(`/templates/${id}/${action}`, { body: {} }),
     onSuccess: (r) => {
       const msg = (r as { message?: string })?.message;
@@ -61,7 +63,19 @@ export default function TemplatesList() {
   const set = (k: keyof typeof f, v: string) => setF((s) => ({ ...s, [k]: v, page: 1 }));
 
   return (
-    <Page title="📚 Savollar banki" back wide actions={<Button size="sm" onClick={() => nav('/admin/templates/new')}>➕ Yangi</Button>}>
+    <Page
+      title="📚 Savollar banki"
+      back
+      wide
+      actions={
+        // Savol qo'shish — faqat tayyor JSON orqali (ilovada qo'lda yaratish yo'q)
+        isOperator ? (
+          <Button size="sm" onClick={() => setJsonOpen(true)}>
+            📥 JSON
+          </Button>
+        ) : undefined
+      }
+    >
       {f.tag && (
         <button onClick={() => set('tag', '')} className="mb-2 rounded-full bg-accent/10 px-3 py-1 text-sm text-accent">
           {f.tag === 'ai' ? '🤖 Faqat AI yozgan savollar' : `#${f.tag}`} ✕
@@ -123,9 +137,6 @@ export default function TemplatesList() {
                     ✓
                   </Button>
                 )}
-                <Button size="sm" variant="secondary" onClick={() => act.mutate({ id: t.id, action: 'duplicate' })} title="Nusxa">
-                  ⧉
-                </Button>
                 <Button
                   size="sm"
                   variant="secondary"
@@ -151,11 +162,14 @@ export default function TemplatesList() {
           </Button>
         </div>
       )}
-      <div className="mt-4 text-center">
-        <Link to="/admin/import" className="text-sm text-link">
-          📥 Ommaviy import (JSON / CSV)
-        </Link>
-      </div>
+      {isOperator && (
+        <div className="mt-4 text-center">
+          <Link to="/admin/import" className="text-sm text-link">
+            ⬇️ Bankni yuklab olish (eksport)
+          </Link>
+        </div>
+      )}
+      <JsonImportSheet open={jsonOpen} onClose={() => setJsonOpen(false)} />
     </Page>
   );
 }

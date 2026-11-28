@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { JsonImportPanel } from '../../components/JsonImportSheet';
 import { Page } from '../../components/Layout';
 import { QuestionView } from '../../components/QuestionView';
 import { toast } from '../../components/Toast';
@@ -429,26 +430,10 @@ function Audit() {
   );
 }
 
-// ───────── Import / eksport ─────────
+// ───────── JSON import / eksport ─────────
 
-const CSV_SAMPLE =
-  'title,section,domainId,skillId,difficulty,stem,answerKind,correct,distractor1,distractor2,distractor3,variables,derived,constraints,explanation\n' +
-  '"Linear: ax+b=c",MATH,MATH_ALG,MATH_ALG_LIN1,EASY,"If ${a}x + {b} = {c}$, what is $x$?",MCQ,x0,-x0,c-b,(c+b)/a,"[{""name"":""a"",""type"":""int"",""min"":2,""max"":9},{""name"":""b"",""type"":""int"",""min"":1,""max"":20},{""name"":""x0"",""type"":""int"",""min"":-9,""max"":9,""exclude"":[0]}]","[{""name"":""c"",""expr"":""a*x0 + b""}]",a != b,"$x = {x0}$"';
-
+/** Savol va testlar qo'shishning yagona yo'li — tayyor JSON (Testlar va Savollar bankidagi «📥 JSON» bilan bir xil). */
 function ImportExport() {
-  const [format, setFormat] = useState<'csv' | 'json'>('csv');
-  const [content, setContent] = useState('');
-  const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED'>('DRAFT');
-  const [result, setResult] = useState<{ total: number; created: number; results: Array<{ index: number; ok: boolean; title: string; errors?: string[] }> } | null>(null);
-  const imp = useMutation({
-    mutationFn: () => api<NonNullable<typeof result>>('/templates/import', { body: { format, content, status } }),
-    onSuccess: (r) => setResult(r),
-    onError: (e) => toast(errorText(e), { kind: 'error' }),
-  });
-  const onFile = async (f: File) => {
-    setFormat(f.name.toLowerCase().endsWith('.json') ? 'json' : 'csv');
-    setContent(await f.text());
-  };
   const exportJson = async () => {
     try {
       downloadFile(await downloadUrl('/templates/export'), 'sat-templates.json');
@@ -457,52 +442,17 @@ function ImportExport() {
     }
   };
   return (
-    <Page title="📥 Import / eksport" back wide>
+    <Page title="📥 JSON import / eksport" back wide>
       <Card className="mb-3">
+        <div className="mb-2 font-semibold">📥 Tayyor test yoki savollar qo'shish</div>
+        <JsonImportPanel />
+      </Card>
+      <Card>
         <div className="mb-2 font-semibold">Eksport</div>
         <Button variant="secondary" onClick={exportJson}>
           ⬇️ Barcha shablonlarni JSON'ga yuklab olish
         </Button>
-      </Card>
-      <Card>
-        <div className="mb-2 font-semibold">Ommaviy import</div>
-        <p className="mb-2 text-sm text-hint">
-          CSV (Excel'dan "CSV UTF-8" sifatida saqlang) yoki JSON (eksport formatida). Har bir qator saqlashdan oldin avtomatik tekshiriladi.
-        </p>
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <Segmented value={format} onChange={setFormat} options={[{ value: 'csv', label: 'CSV' }, { value: 'json', label: 'JSON' }]} />
-          <input type="file" accept=".csv,.json,.txt" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
-          <button className="text-sm text-link" onClick={() => (setFormat('csv'), setContent(CSV_SAMPLE))}>
-            Namuna CSV
-          </button>
-        </div>
-        <textarea className={`${inputCls} font-mono text-xs`} rows={10} value={content} onChange={(e) => setContent(e.target.value)} spellCheck={false} />
-        <div className="mt-2 flex items-center gap-2">
-          <select className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value as 'DRAFT' | 'PUBLISHED')}>
-            <option value="DRAFT">Qoralama sifatida</option>
-            <option value="PUBLISHED">Darhol nashr qilish</option>
-          </select>
-          <Button disabled={!content.trim()} loading={imp.isPending} onClick={() => imp.mutate()}>
-            Import
-          </Button>
-        </div>
-        {result && (
-          <div className="mt-3">
-            <div className="mb-2 font-semibold">
-              {result.created}/{result.total} ta qo'shildi
-            </div>
-            {result.results
-              .filter((r) => !r.ok)
-              .map((r) => (
-                <div key={r.index} className="mb-1 rounded-lg bg-red-500/10 p-2 text-xs">
-                  <b>
-                    #{r.index + 1} {r.title}
-                  </b>
-                  : {r.errors?.join('; ')}
-                </div>
-              ))}
-          </div>
-        )}
+        <p className="mt-2 text-xs text-hint">Bankning zaxira nusxasi (ichki format).</p>
       </Card>
     </Page>
   );
