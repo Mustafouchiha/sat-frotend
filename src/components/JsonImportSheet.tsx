@@ -69,10 +69,10 @@ export function JsonImportPanel() {
   return (
     <>
       <p className="mb-2 text-sm text-hint">
-        Savol va testlar faqat shu yagona format orqali qo'shiladi — ilovada qo'lda yaratish yo'q. To'liq test:{' '}
-        <code>{'{ "title", "modules": [ { "section", "minutes", "questions": [ … ] } ] }'}</code>. Faqat savollar (bankka):{' '}
-        <code>{'{ "questions": [ … ] }'}</code>. Savol: <code>skill</code>, <code>difficulty</code>, <code>passage</code>, <code>question</code>,{' '}
-        <code>choices</code> (4 ta; Math'da yozma javobda yo'q), <code>answer</code> (A–D yoki son), <code>explanation</code>, <code>figure</code> (SVG). Test
+        Faqat SAT Math. Savol va testlar faqat shu yagona format orqali qo'shiladi — ilovada qo'lda yaratish yo'q. To'liq test:{' '}
+        <code>{'{ "title", "modules": [ { "section": "MATH", "minutes", "questions": [ … ] } ] }'}</code>. Faqat savollar (bankka):{' '}
+        <code>{'{ "questions": [ … ] }'}</code>. Savol: <code>skill</code>, <code>difficulty</code>, <code>question</code>,{' '}
+        <code>choices</code> (4 ta; yozma javobli savolda yo'q), <code>answer</code> (A–D yoki son), <code>explanation</code>, <code>figure</code> (SVG). Test
         faqat hamma savol to'g'ri bo'lsa yaratiladi; hamma o'quvchi bir xil savollarni oladi.
       </p>
       <div className="mb-2 flex flex-wrap items-center gap-3">
@@ -133,7 +133,7 @@ export function JsonImportPanel() {
           {(tax.data ?? []).flatMap((d) =>
             d.skills.map((sk) => (
               <div key={sk.id}>
-                <code>{sk.id}</code> — {sk.name} <span className="text-hint">({d.section === 'MATH' ? 'Math' : 'R&W'})</span>
+                <code>{sk.id}</code> — {sk.name} <span className="text-hint">({d.name})</span>
               </div>
             )),
           )}

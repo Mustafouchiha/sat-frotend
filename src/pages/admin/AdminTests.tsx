@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { JsonImportSheet } from '../../components/JsonImportSheet';
 import { Page } from '../../components/Layout';
 import { toast } from '../../components/Toast';
-import { Badge, Button, Card, Field, inputCls, Loading, Segmented, Sheet } from '../../components/ui';
+import { Badge, Button, Card, Field, inputCls, Loading, Sheet } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { confirmDialog } from '../../lib/telegram';
 import { useTaxonomy } from '../Practice';
@@ -34,23 +34,17 @@ export default function AdminTests() {
     // AI savol yozayotgan bo'lsa — holat yangilanib tursin
     refetchInterval: (query) => (query.state.data?.some((t) => t.ai?.running) ? 4000 : false),
   });
-  const usage = useQuery({
-    queryKey: ['ai-usage'],
-    queryFn: () => api<{ configured: boolean; budgetUsd: number; rwVariants: boolean; today: { totalUsd: number } }>('/ai/usage'),
-  });
   const [jsonOpen, setJsonOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({
     title: '',
     type: 'MOCK' as TestType,
-    sections: ['RW', 'MATH'] as Array<'RW' | 'MATH'>,
     adaptive: true,
     questionsPerModule: '',
     minutesPerModule: '',
     domainIds: [] as string[],
     difficulty: '',
     isPublic: false,
-    ai: false,
   });
 
   const create = useMutation({
@@ -59,18 +53,18 @@ export default function AdminTests() {
         body: {
           title: f.title,
           type: f.type,
-          sections: f.sections,
+          // ilovada faqat Math (ingliz tili bo'limi olib tashlangan)
+          sections: ['MATH'],
           adaptive: f.adaptive,
           questionsPerModule: f.questionsPerModule ? Number(f.questionsPerModule) : undefined,
           minutesPerModule: f.minutesPerModule ? Number(f.minutesPerModule) : undefined,
           domainIds: f.domainIds.length ? f.domainIds : undefined,
           difficulty: f.difficulty || null,
           isPublic: f.isPublic,
-          ai: f.ai && aiAllowed,
         },
-      }) as Promise<{ ai: { jobs: number; questions: number } | null }>,
-    onSuccess: (r) => {
-      toast(r.ai ? `Test yaratildi — AI ${r.ai.questions} ta savol yozmoqda` : 'Test yaratildi', { icon: r.ai ? '🤖' : '✅' });
+      }),
+    onSuccess: () => {
+      toast('Test yaratildi', { icon: '✅' });
       setOpen(false);
       void qc.invalidateQueries({ queryKey: ['tests-all'] });
     },
@@ -83,16 +77,7 @@ export default function AdminTests() {
   });
 
   const single = ['MODULE', 'TOPIC', 'QUICK', 'HOMEWORK'].includes(f.type);
-  // AI uchun taxmin: savollar soni (buildAutoModules qoidasi), narx va vaqt
-  const perModule = (sec: 'RW' | 'MATH') => (f.questionsPerModule ? Number(f.questionsPerModule) : f.type === 'QUICK' ? 10 : sec === 'RW' ? 27 : 22);
-  // AI faqat English (R&W) savollarining variantini yozadi — Math'da sonlar o'zi o'zgaradi
-  const aiCount = f.sections.includes('RW') ? perModule('RW') * (single ? 1 : f.adaptive ? 3 : 2) : 0;
-  const aiAllowed = !!usage.data?.configured && !!usage.data?.rwVariants && aiCount > 0;
-  const aiCost = [aiCount * 0.05, aiCount * 0.15];
-  const aiMinutes = Math.max(2, Math.round((Math.ceil(aiCount / 5) * 1.5) / 2));
-  const budget = usage.data?.budgetUsd ?? 0;
-  const budgetLeft = budget > 0 ? Math.max(0, budget - (usage.data?.today.totalUsd ?? 0)) : null;
-  const domains = (tax.data ?? []).filter((d) => f.sections.includes(d.section));
+  const domains = (tax.data ?? []).filter((d) => d.section === 'MATH');
 
   return (
     <Page
@@ -111,7 +96,7 @@ export default function AdminTests() {
       }
     >
       <Card className="mb-3 text-sm text-hint">
-        Test qo'shishning ikki yo'li bor: «📥 JSON» — tayyor test (butun imtihon) yoki «⚙️ Avto» — bankdagi savollardan. Ilovada qo'lda test yasash yo'q. Hamma o'quvchi bir xil savollarni ishlaydi («Avto» testda Math sonlari har kimga o'zi, English hammaga aynan bir xil). Mock test real SAT kabi: R&W 2×27 (32 daq), Math 2×22 (35 daq), 2-modul adaptiv.
+        Ilovada faqat Math. Test qo'shishning ikki yo'li bor: «📥 JSON» — tayyor test yoki «⚙️ Avto» — bankdagi savollardan. Ilovada qo'lda test yasash yo'q. Hamma o'quvchi bir xil savollarni ishlaydi («Avto» testda sonlar har kimga o'zi). Mock — real SAT Math bo'limi kabi: 2×22 savol (35 daq), 2-modul adaptiv. Ingliz tili (R&W) bo'limi bor eski testlar o'quvchilarga ko'rinmaydi.
       </Card>
       {q.isLoading && <Loading />}
       <div className="grid gap-2 sm:grid-cols-2">
@@ -123,6 +108,7 @@ export default function AdminTests() {
                 <Badge>{t.type}</Badge>
                 {t.adaptive && <Badge color="#a855f7">adaptiv</Badge>}
                 {t.isPublic && <Badge color="#16a34a">ochiq</Badge>}
+                {t.sections.includes('RW') && <Badge color="#94a3b8">R&W — yopiq</Badge>}
               </div>
             </div>
             <div className="mt-1 text-xs text-hint">
@@ -150,31 +136,15 @@ export default function AdminTests() {
           <select
             className={inputCls}
             value={f.type}
-            onChange={(e) => {
-              const type = e.target.value as TestType;
-              setF({ ...f, type, sections: type === 'MOCK' ? ['RW', 'MATH'] : f.sections.slice(0, 1).length ? [f.sections[0]] : ['MATH'] });
-            }}
+            onChange={(e) => setF({ ...f, type: e.target.value as TestType })}
           >
-            <option value="MOCK">To'liq SAT (mock)</option>
-            <option value="SECTION">Bitta bo'lim (2 modul)</option>
+            <option value="MOCK">To'liq Math (mock: 2 modul)</option>
             <option value="MODULE">Bitta modul</option>
             <option value="TOPIC">Mavzu bo'yicha</option>
             <option value="HOMEWORK">Uy vazifasi</option>
             <option value="QUICK">Tezkor (10 savol)</option>
           </select>
         </Field>
-        {f.type !== 'MOCK' && (
-          <Field label="Bo'lim">
-            <Segmented
-              value={f.sections[0]}
-              onChange={(s) => setF({ ...f, sections: [s], domainIds: [] })}
-              options={[
-                { value: 'MATH', label: 'Math' },
-                { value: 'RW', label: 'R&W' },
-              ]}
-            />
-          </Field>
-        )}
         {!single && (
           <label className="mb-3 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={f.adaptive} onChange={(e) => setF({ ...f, adaptive: e.target.checked })} />
@@ -218,26 +188,6 @@ export default function AdminTests() {
           <input type="checkbox" checked={f.isPublic} onChange={(e) => setF({ ...f, isPublic: e.target.checked })} />
           Barcha o'quvchilar uchun ochiq (Testlar → Ochiq testlar)
         </label>
-        <label className={`mb-1 flex items-start gap-2 rounded-xl p-2 text-sm ${f.ai ? 'bg-accent/10' : 'bg-soft'}`}>
-          <input type="checkbox" className="mt-1" disabled={!aiAllowed} checked={f.ai && aiAllowed} onChange={(e) => setF({ ...f, ai: e.target.checked })} />
-          <span>
-            <span className="font-medium">🤖 English savollarining yangi variantini AI yozsin (bitta — hammaga bir xil)</span>
-            <span className="block text-xs text-hint">
-              {!usage.data?.configured
-                ? "AI ulanmagan (Railway'da ANTHROPIC_API_KEY yo'q)"
-                : !usage.data.rwVariants
-                  ? "English variantlari AI sozlamalarida o'chirilgan"
-                  : aiCount === 0
-                    ? "Testda English (R&W) bo'limi yo'q — Math'da sonlar o'zi o'zgaradi"
-                    : `${aiCount} ta English savol · taxminan $${aiCost[0].toFixed(1)}–${aiCost[1].toFixed(1)} · ~${aiMinutes} daqiqa. Har bir variantni ikkinchi AI tekshiradi; tayyor bo'lguncha bankdagi asl savol turadi.`}
-            </span>
-          </span>
-        </label>
-        {f.ai && aiAllowed && budgetLeft !== null && aiCost[1] > budgetLeft && (
-          <p className="mb-2 rounded-lg bg-orange-500/10 p-2 text-xs text-orange-600">
-            Bugungi AI byudjetidan ~${budgetLeft.toFixed(2)} qoldi — AI shunga yetganicha variant yozadi, qolganlarida bankdagi asl savol qoladi. To'liq mock uchun AI qimmat: mavzu, modul yoki tezkor testlarda ishlating yoki byudjetni oshiring.
-          </p>
-        )}
         <Button size="lg" disabled={!f.title.trim()} loading={create.isPending} onClick={() => create.mutate()}>
           Yaratish
         </Button>

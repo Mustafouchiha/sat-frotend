@@ -39,10 +39,11 @@ export default function AdminMisc() {
 function Scales() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['scales'], queryFn: () => api<Record<string, Array<{ raw: number; scaled: number }>>>('/admin/scales') });
-  const [section, setSection] = useState<'RW' | 'MATH'>('MATH');
+  // Ilovada faqat Math (ingliz tili bo'limi olib tashlangan)
+  const section = 'MATH';
   const [variant, setVariant] = useState<'STANDARD' | 'EASY' | 'HARD'>('HARD');
   const [rows, setRows] = useState<Array<{ raw: number; scaled: number }>>([]);
-  const max = section === 'RW' ? 54 : 44;
+  const max = 44;
   useEffect(() => {
     const existing = q.data?.[`${section}:${variant}`];
     setRows(existing?.length ? existing : Array.from({ length: max + 1 }, (_, raw) => ({ raw, scaled: 200 })));
@@ -62,10 +63,9 @@ function Scales() {
   return (
     <Page title="📏 Ball shkalasi" back wide>
       <Card className="mb-3 text-sm text-hint">
-        Xom ball (to'g'ri javoblar soni, to'liq bo'lim: R&W 54, Math 44) → 200–800. Oson va qiyin 2-modul yo'nalishi uchun alohida jadval.
+        SAT Math: xom ball (to'g'ri javoblar soni, to'liq bo'lim 44 ta) → 200–800. Oson va qiyin 2-modul yo'nalishi uchun alohida jadval.
       </Card>
       <div className="mb-3 grid gap-2 sm:grid-cols-2">
-        <Segmented value={section} onChange={setSection} options={[{ value: 'RW', label: 'R&W' }, { value: 'MATH', label: 'Math' }]} />
         <Segmented
           value={variant}
           onChange={setVariant}

@@ -18,10 +18,9 @@ export default function Rush() {
   const nav = useNavigate();
   const me = useAuth((s) => s.user);
   const [duration, setDuration] = useState<'180' | '300'>('180');
-  const [section, setSection] = useState<'MATH' | 'RW' | 'MIX'>('MATH');
   const board = useQuery({ queryKey: ['rush-board', duration], queryFn: () => api<RushBoard>(`/leaderboard/rush?duration=${duration}`) });
   const start = useMutation({
-    mutationFn: () => api<{ attemptId: string }>('/sessions/rush', { body: { durationSec: Number(duration), section: section === 'MIX' ? null : section } }),
+    mutationFn: () => api<{ attemptId: string }>('/sessions/rush', { body: { durationSec: Number(duration), section: 'MATH' } }),
     onSuccess: (r) => nav(`/session/${r.attemptId}`),
     onError: (e) => toast(errorText(e), { kind: 'error' }),
   });
@@ -37,17 +36,6 @@ export default function Rush() {
             options={[
               { value: '180', label: `3 ${t('common.minutes')}` },
               { value: '300', label: `5 ${t('common.minutes')}` },
-            ]}
-          />
-        </div>
-        <div className="mb-4">
-          <Segmented
-            value={section}
-            onChange={setSection}
-            options={[
-              { value: 'MATH', label: 'Math' },
-              { value: 'RW', label: 'R&W' },
-              { value: 'MIX', label: t('section.MIX') },
             ]}
           />
         </div>

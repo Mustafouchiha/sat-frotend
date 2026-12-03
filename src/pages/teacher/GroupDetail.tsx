@@ -56,6 +56,7 @@ interface TestRow {
   id: string;
   title: string;
   type: string;
+  sections: string[];
   questionCount: number;
   durationMin: number;
 }
@@ -152,7 +153,7 @@ export default function GroupDetail() {
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-bold">{s.ratings.OVERALL}</div>
+                <div className="font-bold">{s.ratings.MATH}</div>
                 <div className="text-xs text-hint">{s.lastScore ? `SAT ${s.lastScore}` : '—'}</div>
               </div>
             </button>
@@ -262,7 +263,8 @@ function AssignSheet({ open, onClose, groupId, onDone }: { open: boolean; onClos
       <Field label="Test">
         <select className={inputCls} value={testId} onChange={(e) => setTestId(e.target.value)}>
           <option value="">— tanlang —</option>
-          {tests.data?.map((x) => (
+          {/* ingliz tili (R&W) bo'limi bor testlar berilmaydi — ilovada faqat Math */}
+          {tests.data?.filter((x) => !x.sections.includes('RW')).map((x) => (
             <option key={x.id} value={x.id}>
               {x.title} ({x.type}, {x.questionCount} savol, {x.durationMin} daq)
             </option>

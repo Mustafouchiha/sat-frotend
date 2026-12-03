@@ -81,13 +81,8 @@ export default function TemplatesList() {
           {f.tag === 'ai' ? '🤖 Faqat AI yozgan savollar' : `#${f.tag}`} ✕
         </button>
       )}
-      <Card className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-6">
+      <Card className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
         <input className={`${inputCls} col-span-2`} placeholder="Qidiruv (nom, ID, teg)" value={f.search} onChange={(e) => set('search', e.target.value)} />
-        <select className={inputCls} value={f.section} onChange={(e) => set('section', e.target.value)}>
-          <option value="">Bo'lim</option>
-          <option value="MATH">Math</option>
-          <option value="RW">R&W</option>
-        </select>
         <select className={inputCls} value={f.domainId} onChange={(e) => set('domainId', e.target.value)}>
           <option value="">Domen</option>
           {domains.map((d) => (

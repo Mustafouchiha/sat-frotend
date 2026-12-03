@@ -28,7 +28,8 @@ export default function Leaderboard() {
   const me = useAuth((s) => s.user);
   const groups = useAuth((s) => s.groups).filter((g) => g.role === 'STUDENT');
   const [tab, setTab] = useState<Tab>('rating');
-  const [type, setType] = useState<'OVERALL' | 'MATH' | 'RW'>('OVERALL');
+  // Ilovada faqat Math: jadval SAT Math reytingi bo'yicha
+  const type = 'MATH';
   const [period, setPeriod] = useState<'all' | 'week' | 'month'>('all');
   const [scope, setScope] = useState<string>('center');
 
@@ -54,16 +55,6 @@ export default function Leaderboard() {
       />
       {tab === 'rating' && (
         <>
-          <Segmented
-            className="mb-2"
-            value={type}
-            onChange={setType}
-            options={[
-              { value: 'OVERALL', label: t('lb.all') },
-              { value: 'MATH', label: 'Math' },
-              { value: 'RW', label: 'R&W' },
-            ]}
-          />
           <div className="mb-3 flex gap-2">
             <Segmented
               className="flex-1"

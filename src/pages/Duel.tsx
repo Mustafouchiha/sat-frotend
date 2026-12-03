@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/Layout';
 import { toast } from '../components/Toast';
-import { Avatar, Badge, Button, Card, ErrorBox, Loading, SectionTitle, Segmented, Spinner } from '../components/ui';
+import { Avatar, Badge, Button, Card, ErrorBox, Loading, SectionTitle, Spinner } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { fmtTime } from '../lib/format';
 import { useT } from '../lib/i18n';
@@ -36,10 +36,10 @@ interface DuelInfo {
 export default function Duel() {
   const t = useT();
   const nav = useNavigate();
-  const [section, setSection] = useState<'MATH' | 'RW' | 'MIX'>('MATH');
   const me = useAuth((s) => s.user);
   const recent = useQuery({ queryKey: ['duels-mine'], queryFn: () => api<DuelInfo[]>('/duels/mine') });
-  const sec = section === 'MIX' ? null : section;
+  // Ilovada faqat Math
+  const sec = 'MATH';
   const match = useMutation({
     mutationFn: () => api<{ id: string }>('/duels/match', { body: { section: sec } }),
     onSuccess: (r) => nav(`/duel/${r.id}`),
@@ -55,16 +55,6 @@ export default function Duel() {
     <Page title={`⚔️ ${t('duel.title')}`} back>
       <Card>
         <p className="mb-4 text-sm text-hint">{t('duel.subtitle')}</p>
-        <Segmented
-          className="mb-4"
-          value={section}
-          onChange={setSection}
-          options={[
-            { value: 'MATH', label: 'Math' },
-            { value: 'RW', label: 'R&W' },
-            { value: 'MIX', label: t('section.MIX') },
-          ]}
-        />
         <div className="grid grid-cols-2 gap-2">
           <Button loading={match.isPending} onClick={() => match.mutate()}>
             🔎 {t('duel.find')}

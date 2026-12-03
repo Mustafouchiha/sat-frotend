@@ -53,17 +53,16 @@ export default function StudentDetail() {
           <div className="font-bold">{d.user.name}</div>
           <div className="text-sm text-hint">{d.user.username ? `@${d.user.username}` : ''}</div>
           <div className="mt-1 flex gap-1">
-            <Badge color={d.stats.ratings.OVERALL.title.color}>
-              {d.stats.ratings.OVERALL.title.icon} {d.stats.ratings.OVERALL.title.name}
+            <Badge color={d.stats.ratings.MATH.title.color}>
+              {d.stats.ratings.MATH.title.icon} {d.stats.ratings.MATH.title.name}
             </Badge>
             {d.user.targetScore && <Badge>🎯 {d.user.targetScore}</Badge>}
           </div>
         </div>
       </Card>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatTile label="Umumiy reyting" value={d.stats.ratings.OVERALL.rating} sub={`7 kun: ${fmtDelta(d.ratingHistory.weekChange)}`} />
-        <StatTile label="Math / R&W" value={`${d.stats.ratings.MATH.rating} / ${d.stats.ratings.RW.rating}`} />
-        <StatTile label="Taxminiy SAT" value={d.stats.ratings.OVERALL.estimatedSat} />
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <StatTile label="Math reytingi (200–800)" value={d.stats.ratings.MATH.rating} sub={`7 kun: ${fmtDelta(d.ratingHistory.weekChange)}`} />
+        <StatTile label="Eng yuqori" value={d.stats.ratings.MATH.peak} />
         <StatTile label="O'rtacha vaqt / savol" value={d.avgTimeSec ? `${d.avgTimeSec}s` : '—'} sub={`🔥 ${d.stats.streak.current} kun`} />
       </div>
 

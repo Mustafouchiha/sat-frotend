@@ -30,7 +30,8 @@ export default function Profile() {
   const setUser = useAuth((s) => s.setUser);
   const logout = useAuth((s) => s.logout);
   const { lang, setLang } = useLang();
-  const [type, setType] = useState<'OVERALL' | 'MATH' | 'RW'>('OVERALL');
+  // Ilovada faqat Math: reyting — SAT Math bali (200–800)
+  const type = 'MATH';
   const me = useQuery({ queryKey: ['me-stats'], queryFn: () => api<{ stats: Stats }>('/me') });
   const hist = useQuery({ queryKey: ['rating-history', type, 90], queryFn: () => api<History>(`/me/rating-history?type=${type}&days=90`) });
   const ach = useQuery({ queryKey: ['achievements'], queryFn: () => api<Achievement[]>('/me/achievements') });
@@ -93,16 +94,12 @@ export default function Profile() {
 
       {stats && (
         <>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {(['OVERALL', 'MATH', 'RW'] as const).map((k) => (
-              <button key={k} onClick={() => setType(k)} className={`rounded-2xl p-3 text-center ${type === k ? 'bg-accent text-accent-text' : 'bg-card'}`}>
-                <div className="text-xs opacity-80">{k === 'OVERALL' ? t('lb.all') : k === 'MATH' ? 'Math' : 'R&W'}</div>
-                <div className="text-xl font-black">
-                  {stats.ratings[k].rating}
-                  {stats.ratings[k].provisional && '?'}
-                </div>
-              </button>
-            ))}
+          <div className="mt-3 rounded-2xl bg-accent p-3 text-center text-accent-text">
+            <div className="text-xs opacity-80">{t('home.rating')} (200–800)</div>
+            <div className="text-2xl font-black">
+              {stats.ratings.MATH.rating}
+              {stats.ratings.MATH.provisional && '?'}
+            </div>
           </div>
           {r && (
             <Card className="mt-3">
@@ -111,7 +108,7 @@ export default function Profile() {
                   {r.title.icon} {r.title.name}
                 </Badge>
                 <div className="text-xs text-hint">
-                  {t('profile.peak')}: <b className="text-text">{r.peak}</b> · {t('home.estimated')}: <b className="text-text">{r.estimatedSat}</b>
+                  {t('profile.peak')}: <b className="text-text">{r.peak}</b>
                 </div>
               </div>
               <div className="mb-1 text-sm font-semibold">{t('profile.history')}</div>
@@ -170,7 +167,7 @@ export default function Profile() {
         </Field>
         <div className="grid grid-cols-2 gap-2">
           <Field label={t('profile.target')}>
-            <input className={inputCls} type="number" min={400} max={1600} step={10} value={target} onChange={(e) => setTarget(e.target.value)} />
+            <input className={inputCls} type="number" min={200} max={800} step={10} value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
           <Field label={t('profile.examDate')}>
             <input className={inputCls} type="date" value={exam} onChange={(e) => setExam(e.target.value)} />

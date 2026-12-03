@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Layout';
 import { toast } from '../components/Toast';
-import { Badge, Button, Card, Field, inputCls, ProgressBar, SectionTitle, Segmented } from '../components/ui';
+import { Badge, Button, Card, Field, inputCls, ProgressBar, SectionTitle } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useT } from '../lib/i18n';
 import type { Domain } from '../lib/types';
@@ -26,13 +26,14 @@ export default function Practice() {
   const nav = useNavigate();
   const tax = useTaxonomy();
   const skills = useQuery({ queryKey: ['my-skills'], queryFn: () => api<SkillDomain[]>('/me/skills') });
-  const [section, setSection] = useState<'MATH' | 'RW' | 'MIX'>('MATH');
+  // Ilovada faqat Math (ingliz tili bo'limi olib tashlangan)
+  const section = 'MATH';
   const [domainId, setDomainId] = useState('');
   const [skillId, setSkillId] = useState('');
   const [difficulty, setDifficulty] = useState<Diff>('ANY');
   const [count, setCount] = useState(10);
 
-  const domains = useMemo(() => (tax.data ?? []).filter((d) => section === 'MIX' || d.section === section), [tax.data, section]);
+  const domains = useMemo(() => (tax.data ?? []).filter((d) => d.section === section), [tax.data]);
   const domain = domains.find((d) => d.id === domainId);
 
   const start = useMutation({
@@ -43,7 +44,7 @@ export default function Practice() {
 
   const submit = () =>
     start.mutate({
-      section: section === 'MIX' ? null : section,
+      section,
       domainId: domainId || null,
       skillId: skillId || null,
       difficulty,
@@ -58,21 +59,6 @@ export default function Practice() {
   return (
     <Page title={t('practice.title')}>
       <Card>
-        <Field label={t('practice.section')}>
-          <Segmented
-            value={section}
-            onChange={(v) => {
-              setSection(v);
-              setDomainId('');
-              setSkillId('');
-            }}
-            options={[
-              { value: 'MATH', label: t('section.MATH') },
-              { value: 'RW', label: 'R&W' },
-              { value: 'MIX', label: t('section.MIX') },
-            ]}
-          />
-        </Field>
         <div className="grid grid-cols-2 gap-2">
           <Field label={t('practice.domain')}>
             <select

@@ -220,7 +220,6 @@ function SettingsCard() {
       </div>
       <div className="mt-3 flex flex-col gap-2">
         {toggle('chatEnabled', 'AI ustoz yoqilgan', 'Mini App va Telegram botda chat')}
-        {toggle('rwVariants', 'Testlarda English variantlari', "Test yaratilganda English savollarining bitta yangi variantini AI yozadi — hammaga bir xil")}
         {toggle('questionGen', "AI noldan savol yozsin", "Generator, avto-to'ldirish, «Yangi savollar» va shablon muharriridagi AI. O'chiq — savollar faqat JSON orqali (pul tejaladi)")}
         {toggle('autoPublish', 'Tekshiruvdan o\'tgan savollar darhol bankka', "O'chirilsa — «Tekshiruvda» holatida qoladi, siz tasdiqlaysiz")}
         {toggle('autoRefill', "Avto-to'ldirish", "O'quvchi bankdagi barcha savollarni ko'rib bo'lgan mavzuga AI o'zi yangi savollar qo'shadi")}
@@ -242,7 +241,8 @@ export default function AiStudio() {
     refetchInterval: (query) => (query.state.data?.jobs.some((j) => j.status === 'QUEUED' || j.status === 'RUNNING') ? 3000 : false),
   });
 
-  const [section, setSection] = useState<Section>('MATH');
+  // Ilovada faqat Math (ingliz tili bo'limi olib tashlangan)
+  const section: Section = 'MATH';
   const [mode, setMode] = useState<'topic' | 'sample'>('topic');
   const [domainId, setDomainId] = useState('');
   const [skillIds, setSkillIds] = useState<string[]>([]);
@@ -343,23 +343,14 @@ export default function AiStudio() {
         <div className="flex flex-col gap-3">
           {u && !u.questionGen && (
             <Card className="text-sm">
-              <div className="mb-1 font-semibold">AI faqat chat va English variantlari uchun</div>
-              AI noldan savol yozmaydi (pul tejaladi): savollar va tayyor testlar <b>Testlar → «📥 JSON»</b> orqali qo'shiladi. AI o'quvchilarga chatda javob beradi
-              va test yaratilganda English savollarining bitta variantini yozadi. Generatorni qayta yoqish — pastdagi sozlamalarda.
+              <div className="mb-1 font-semibold">AI faqat chat uchun</div>
+              AI noldan savol yozmaydi (pul tejaladi): savollar va tayyor testlar <b>«📥 JSON»</b> orqali qo'shiladi. AI o'quvchilarga chatda faqat SAT Math
+              bo'yicha javob beradi. Generatorni qayta yoqish — pastdagi sozlamalarda.
             </Card>
           )}
           {u?.questionGen && (
           <Card>
             <Segmented
-              value={section}
-              onChange={setSection}
-              options={[
-                { value: 'MATH', label: '📐 Math' },
-                { value: 'RW', label: '📖 English (R&W)' },
-              ]}
-            />
-            <Segmented
-              className="mt-2"
               value={mode}
               onChange={setMode}
               options={[

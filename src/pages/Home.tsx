@@ -34,14 +34,15 @@ export default function Home() {
   const nav = useNavigate();
   const q = useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/me/dashboard') });
   const hist = useQuery({
-    queryKey: ['rating-history', 'OVERALL', 30],
-    queryFn: () => api<{ points: Array<{ date: string; rating: number }> }>('/me/rating-history?type=OVERALL&days=30'),
+    queryKey: ['rating-history', 'MATH', 30],
+    queryFn: () => api<{ points: Array<{ date: string; rating: number }> }>('/me/rating-history?type=MATH&days=30'),
   });
 
   if (q.isLoading) return <Loading />;
   if (q.error || !q.data) return <Page><ErrorBox error={q.error} onRetry={() => q.refetch()} /></Page>;
   const d = q.data;
-  const r = d.stats.ratings.OVERALL;
+  // Ilovada faqat Math: asosiy reyting — SAT Math bali (200–800)
+  const r = d.stats.ratings.MATH;
   const lvl = d.stats.level;
 
   return (
@@ -84,14 +85,9 @@ export default function Home() {
             </Badge>
           </div>
           <div className="text-right">
-            <div className="text-xs text-hint">{t('home.estimated')}</div>
-            <div className="text-2xl font-bold text-accent">{r.estimatedSat}</div>
-            {/* Taxminiy SAT = Math + R&W */}
-            <div className="mt-1 flex gap-1 text-xs text-hint tabular-nums">
-              <span>Math {d.stats.ratings.MATH.rating}</span>
-              <span>+</span>
-              <span>R&W {d.stats.ratings.RW.rating}</span>
-            </div>
+            <div className="text-xs text-hint">{t('profile.peak')}</div>
+            <div className="text-2xl font-bold text-accent tabular-nums">{r.peak}</div>
+            <div className="mt-1 text-xs text-hint">200–800</div>
           </div>
         </div>
         {hist.data && hist.data.points.length > 1 && (
