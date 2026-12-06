@@ -73,41 +73,26 @@ export default function Result() {
   }
   const s = r.scores!;
   const duration = new Date(r.finishedAt).getTime() - new Date(r.startedAt).getTime();
+  // eski aralash testlarning ingliz tili modullari ko'rsatilmaydi — ilovada faqat Math
+  const mathModules = (r.modules ?? []).filter((m) => m.section === 'MATH');
 
   return (
     <Page title={t('result.title')} back>
       <Card className="text-center">
         <div className="text-sm text-hint">{r.title}</div>
-        {s.totalScaled !== null ? (
+        {/* Ilovada faqat Math: natija — SAT Math bali (200–800) */}
+        {s.mathScaled !== null ? (
           <>
             <div className="mt-1 text-xs font-semibold uppercase text-hint">{t('result.total')}</div>
-            <div className="text-6xl font-black text-accent">{s.totalScaled}</div>
-            <div className="text-xs text-hint">400–1600</div>
+            <div className="text-6xl font-black text-accent">{s.mathScaled}</div>
+            <div className="text-xs text-hint">200–800{s.mathRaw !== null ? ` · ${s.mathRaw} ✓` : ''}</div>
           </>
-        ) : s.rwScaled !== null || s.mathScaled !== null ? (
-          <div className="mt-2 text-6xl font-black text-accent">{s.rwScaled ?? s.mathScaled}</div>
         ) : (
           <div className="mt-2 text-6xl font-black text-accent">
             {s.correct}
             <span className="text-2xl text-hint">/{s.total}</span>
           </div>
         )}
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {s.rwScaled !== null && (
-            <div className="rounded-xl bg-soft p-3">
-              <div className="text-xs text-hint">Reading & Writing</div>
-              <div className="text-2xl font-bold">{s.rwScaled}</div>
-              <div className="text-xs text-hint">{s.rwRaw} ✓</div>
-            </div>
-          )}
-          {s.mathScaled !== null && (
-            <div className="rounded-xl bg-soft p-3">
-              <div className="text-xs text-hint">Math</div>
-              <div className="text-2xl font-bold">{s.mathScaled}</div>
-              <div className="text-xs text-hint">{s.mathRaw} ✓</div>
-            </div>
-          )}
-        </div>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Badge>⏱ {fmtTime(duration)}</Badge>
           {r.blurCount > 0 && <Badge color="#f59e0b">↗ {r.blurCount}</Badge>}
@@ -118,12 +103,12 @@ export default function Result() {
         </div>
       </Card>
 
-      {r.modules && r.modules.length > 0 && (
+      {mathModules.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-2">
-          {r.modules.map((m) => (
+          {mathModules.map((m) => (
             <Card key={m.order} className="p-3">
               <div className="text-xs text-hint">
-                {m.section === 'MATH' ? 'Math' : 'R&W'} · {t('runner.module')} {m.stage}
+                Math · {t('runner.module')} {m.stage}
                 {m.variant && m.variant !== 'STANDARD' ? ` (${m.variant})` : ''}
               </div>
               <div className="text-lg font-bold">

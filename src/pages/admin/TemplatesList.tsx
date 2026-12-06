@@ -114,7 +114,7 @@ export default function TemplatesList() {
               <div className="truncate font-semibold">{t.title}</div>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-hint">
                 <Badge color={STATUS_COLORS[t.status]}>{t.status}</Badge>
-                <span>{t.section === 'MATH' ? 'Math' : 'R&W'}</span>·<span className="truncate">{t.skill.name}</span>·<span>{t.difficulty}</span>·
+                <span className="truncate">{t.skill.name}</span>·<span>{t.difficulty}</span>·
                 <span>Elo {t.rating}</span>·<span>v{t.version}</span>
                 {t.timesAnswered > 0 && (
                   <span>

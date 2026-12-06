@@ -154,7 +154,7 @@ export default function GroupDetail() {
               </div>
               <div className="text-right">
                 <div className="font-bold">{s.ratings.MATH}</div>
-                <div className="text-xs text-hint">{s.lastScore ? `SAT ${s.lastScore}` : '—'}</div>
+                <div className="text-xs text-hint">{s.lastScore ? `Math ${s.lastScore}` : '—'}</div>
               </div>
             </button>
           ))}

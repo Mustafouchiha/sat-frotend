@@ -19,7 +19,7 @@ interface Stats {
 
 const LINKS: Array<[string, string, string, string]> = [
   ['/admin/templates', '📚', 'Savollar banki', "Savollarni ko'rish, tahrirlash, avto-tekshiruv"],
-  ['/admin/ai', '🤖', 'AI: chat va xarajat', 'AI ustoz, English variantlari, kunlik byudjet va sozlamalar'],
+  ['/admin/ai', '🤖', 'AI: chat va xarajat', 'AI ustoz (SAT Math), kunlik byudjet va sozlamalar'],
   ['/admin/import', '📥', "JSON: qo'shish / eksport", "Tayyor test yoki savollar — qo'shishning yagona yo'li"],
   ['/admin/tests', '📝', 'Testlar', 'Tayyor test (JSON) yoki bankdan avtomatik'],
   ['/teacher', '👥', 'Guruhlar', 'Guruhlar, taklif kodlari, tahlil'],

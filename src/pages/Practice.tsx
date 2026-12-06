@@ -135,7 +135,6 @@ export default function Practice() {
           <Card key={d.id}>
             <div className="mb-2 flex items-center justify-between">
               <div className="font-semibold">{d.name}</div>
-              <Badge>{d.section === 'MATH' ? 'Math' : 'R&W'}</Badge>
             </div>
             <div className="flex flex-col gap-2">
               {d.skills.map((s) => (

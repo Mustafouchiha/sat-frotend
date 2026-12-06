@@ -151,7 +151,7 @@ export default function Mistakes() {
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{tp.name}</div>
                     <div className="text-xs text-hint">
-                      {tp.section === 'MATH' ? 'Math' : 'R&W'} · {tp.domain}
+                      {tp.domain}
                     </div>
                   </div>
                   <Badge color="#dc2626">{t('mistakes.mistakesCount', { n: tp.mistakes })}</Badge>

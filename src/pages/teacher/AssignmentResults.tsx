@@ -46,11 +46,6 @@ export default function AssignmentResults() {
             {r.best ? (
               <div className="text-right">
                 <div className="font-bold">{r.best.totalScaled ?? `${r.best.correctCount}/${r.best.totalItems}`}</div>
-                {r.best.rwScaled !== null && (
-                  <div className="text-xs text-hint">
-                    R&W {r.best.rwScaled} · Math {r.best.mathScaled}
-                  </div>
-                )}
               </div>
             ) : r.inProgress ? (
               <Badge color="#f59e0b">Jarayonda</Badge>

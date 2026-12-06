@@ -290,7 +290,6 @@ export default function TemplateEditor() {
                 }}
               >
                 <option value="MATH">Math</option>
-                <option value="RW">Reading & Writing</option>
               </select>
             </Field>
             <Field label="Qiyinlik">
@@ -435,7 +434,7 @@ export default function TemplateEditor() {
               </Button>
             }
           >
-            {spec.variables.length === 0 && <div className="text-sm text-hint">O'zgaruvchi yo'q (R&W savollarida ixtiyoriy)</div>}
+            {spec.variables.length === 0 && <div className="text-sm text-hint">O'zgaruvchi yo'q — sonlar hamma uchun bir xil</div>}
             {spec.variables.map((v, i) => (
               <div key={i} className="mb-2 grid grid-cols-12 items-end gap-1.5 rounded-xl bg-soft p-2">
                 <input className={`${inputCls} col-span-3 font-mono text-sm`} value={v.name} onChange={(e) => setVar(i, { name: e.target.value })} placeholder="nom" />
