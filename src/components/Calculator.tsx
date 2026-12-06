@@ -193,8 +193,71 @@ function DesmosCalculator({ apiKey, onFail }: { apiKey: string; onFail: () => vo
   return <div ref={ref} className="h-[60vh] w-full overflow-hidden rounded-xl" />;
 }
 
+// ───────── Desmos (kalitsiz): Bluebook'dagi Digital SAT grafik kalkulyatori ─────────
+
+/** College Board Digital SAT uchun Desmos (Bluebook'dagi bilan bir xil); sahifa iframe'ga ruxsat beradi. */
+const DESMOS_SAT_URL = 'https://www.desmos.com/testing/cb-digital-sat/graphing';
+
+function DesmosEmbed() {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div className="relative h-[62vh] w-full overflow-hidden rounded-xl bg-white">
+      {!loaded && <div className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">Desmos yuklanmoqda…</div>}
+      <iframe src={DESMOS_SAT_URL} title="Desmos" className="h-full w-full border-0" onLoad={() => setLoaded(true)} />
+    </div>
+  );
+}
+
+type CalcMode = 'desmos' | 'simple';
+const MODE_KEY = 'calc-mode';
+
+function savedMode(): CalcMode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'simple' ? 'simple' : 'desmos';
+  } catch {
+    return 'desmos';
+  }
+}
+
+/**
+ * Kalkulyator: Desmos (real SAT'dagi kabi) va oddiy ilmiy kalkulyator — o'quvchi almashtirib ishlatadi. Ikkalasi
+ * ham yashirin holda saqlanadi, shuning uchun almashtirilganda yozilganlar yo'qolmaydi.
+ */
 export function Calculator({ desmosKey }: { desmosKey?: string | null }) {
-  const [fallback, setFallback] = useState(!desmosKey);
-  if (desmosKey && !fallback) return <DesmosCalculator apiKey={desmosKey} onFail={() => setFallback(true)} />;
-  return <ScientificCalculator />;
+  const [mode, setMode] = useState<CalcMode>(savedMode);
+  // Desmos faqat birinchi tanlanganda yuklanadi (oddiy kalkulyatordan foydalanuvchiga trafik sarflanmasin)
+  const [desmosShown, setDesmosShown] = useState(mode === 'desmos');
+  const [keyFailed, setKeyFailed] = useState(false);
+  const choose = (m: CalcMode) => {
+    setMode(m);
+    if (m === 'desmos') setDesmosShown(true);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* saqlab bo'lmasa — keyingi safar Desmos'dan boshlanadi */
+    }
+  };
+  return (
+    <div>
+      <div className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-soft p-1">
+        {(['desmos', 'simple'] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => choose(m)}
+            className={`rounded-lg py-2 text-sm font-semibold ${mode === m ? 'bg-card shadow-sm' : 'text-hint'}`}
+          >
+            {m === 'desmos' ? '📈 Desmos' : '🧮 Oddiy kalkulyator'}
+          </button>
+        ))}
+      </div>
+      {desmosShown && (
+        <div className={mode === 'desmos' ? '' : 'hidden'}>
+          {desmosKey && !keyFailed ? <DesmosCalculator apiKey={desmosKey} onFail={() => setKeyFailed(true)} /> : <DesmosEmbed />}
+        </div>
+      )}
+      <div className={mode === 'simple' ? '' : 'hidden'}>
+        <ScientificCalculator />
+      </div>
+    </div>
+  );
 }

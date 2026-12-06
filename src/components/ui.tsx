@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { useT } from '../lib/i18n';
 import { initials } from '../lib/format';
 
@@ -133,22 +133,31 @@ export function Sheet({
   title,
   children,
   wide,
+  keepMounted,
 }: {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
   children: ReactNode;
   wide?: boolean;
+  /** Yopilganda ichidagini o'chirmaslik (masalan Desmos'dagi ish saqlanib qolsin) — birinchi ochilgandan keyin yashiriladi */
+  keepMounted?: boolean;
 }) {
+  const [everOpened, setEverOpened] = useState(open);
   useEffect(() => {
+    if (open) setEverOpened(true);
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
-  if (!open) return null;
+  if (!open && !(keepMounted && everOpened)) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 animate-fadeIn sm:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 animate-fadeIn sm:items-center"
+      style={open ? undefined : { display: 'none' }}
+      onClick={onClose}
+    >
       <div
         onClick={(e) => e.stopPropagation()}
         className={clsx(

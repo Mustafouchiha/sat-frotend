@@ -461,10 +461,11 @@ function ModuleRunner({ s, onChanged }: { s: Extract<TestState, { status: 'IN_PR
           {t('runner.submitModule')}
         </Button>
       </Sheet>
-      <Sheet open={calcOpen} onClose={() => setCalcOpen(false)} title={t('runner.calculator')} wide>
+      {/* keepMounted: yopib-ochganda Desmos va kalkulyatordagi ish saqlanadi */}
+      <Sheet open={calcOpen} onClose={() => setCalcOpen(false)} title={t('runner.calculator')} wide keepMounted>
         <Calculator desmosKey={desmosKey} />
       </Sheet>
-      <Sheet open={refOpen} onClose={() => setRefOpen(false)} title={t('runner.reference')}>
+      <Sheet open={refOpen} onClose={() => setRefOpen(false)} title={t('runner.reference')} wide>
         <ReferenceSheet />
       </Sheet>
     </div>
